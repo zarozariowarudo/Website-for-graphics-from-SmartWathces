@@ -1,0 +1,8 @@
+{
+  "typeCheckingMode": "basic",
+  "reportUnusedCallResult": false,
+  "reportUnknownMemberType": false,
+  "reportUnknownVariableType": false,
+  "reportUnknownParameterType": false
+}
+
