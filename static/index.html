@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Локальный дашборд телеметрии</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/echarts.min.js"></script>
+    <script src="/static/script.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar" aria-label="Настройки графика">
+        <nav class="metric-list" aria-label="Показатель">
+          <button class="metric-button is-active" type="button" data-type="tempHome" aria-pressed="true">
+            <span class="icon-slot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M14 14.76V5a3 3 0 0 0-6 0v9.76a5 5 0 1 0 6 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M11 17V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>Температура дома</span>
+          </button>
+          <button class="metric-button" type="button" data-type="tempOutdoor" aria-pressed="false">
+            <span class="icon-slot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M14 14.76V5a3 3 0 0 0-6 0v9.76a5 5 0 1 0 6 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M11 17V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>Температура на улице</span>
+          </button>
+          <button class="metric-button" type="button" data-type="humidityHome" aria-pressed="false">
+            <span class="icon-slot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3.5S5.5 11 5.5 15.5a6.5 6.5 0 0 0 13 0C18.5 11 12 3.5 12 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M9 16.5a3 3 0 0 0 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>Влажность дома</span>
+          </button>
+          <button class="metric-button" type="button" data-type="humidityOutdoor" aria-pressed="false">
+            <span class="icon-slot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3.5S5.5 11 5.5 15.5a6.5 6.5 0 0 0 13 0C18.5 11 12 3.5 12 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M9 16.5a3 3 0 0 0 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>Влажность на улице</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-divider" role="separator"></div>
+
+        <section class="period-section" aria-labelledby="period-heading">
+          <h2 id="period-heading">Периоды</h2>
+          <div class="period-list">
+            <button class="period-button" type="button" data-period="week" aria-pressed="true">За неделю</button>
+            <button class="period-button" type="button" data-period="month" aria-pressed="false">За месяц</button>
+            <button class="period-button" type="button" data-period="all" aria-pressed="false">За всё время</button>
+          </div>
+        </section>
+      </aside>
+
+      <main class="main-panel">
+        <header class="chart-header">
+          <h1>
+            <span id="chart-title">График температуры дома</span>
+            <span id="chart-period" class="chart-period">за неделю</span>
+          </h1>
+        </header>
+        <section class="chart-region" aria-label="График телеметрии">
+          <div id="chart" class="chart" role="img" aria-label="График показаний телеметрии"></div>
+          <div id="chart-status" class="chart-status" role="status" aria-live="polite">Загрузка...</div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

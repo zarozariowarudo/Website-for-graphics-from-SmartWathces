@@ -66,7 +66,7 @@ async def log_requests(request: Request, call_next):
 
 @app.get("/")
 async def root():
-    return FileResponse("satic/index.html")
+    return FileResponse("static/index.html")
 
 
 @app.post("/postTelemetry")
@@ -90,14 +90,22 @@ async def getTelemetry(
     db: sqlite3.Connection = Depends(get_db),
 ):
     db.row_factory = sqlite3.Row
-    bucket = max((end - start) // 500, 1)
+
+    duration = end - start
+    if duration <= 8 * 86400:        # неделя → раз в 30 мин (~336 точек)
+        bucket = 1800
+    elif duration <= 32 * 86400:     # месяц → раз в 4 часа (~180 точек)
+        bucket = 14400
+    else:                            # всё время → раз в день
+        bucket = 86400
+
     rows = db.execute(
         f"""
         SELECT (ts / ?) * ? AS t,
             AVG({telemetry_type}) AS value
         from Telemetry
         WHERE ts BETWEEN ? and ?
-        GROUP BY t / ?
+        GROUP BY t
         ORDER BY t
     """,
         (bucket, bucket, start, end),

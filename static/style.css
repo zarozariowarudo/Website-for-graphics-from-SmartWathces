@@ -1,0 +1,209 @@
+:root {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #1C2330;
+  background: #FCFCFA;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 760px;
+  min-height: 480px;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+}
+
+.dashboard {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  min-height: 480px;
+}
+
+.sidebar {
+  display: flex;
+  flex: 0 0 280px;
+  flex-direction: column;
+  background: #F3F4F6;
+  border-right: 1px solid #D4D8DF;
+}
+
+.metric-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 18px;
+}
+
+.metric-button,
+.period-button {
+  min-height: 54px;
+  color: #1C2330;
+  background: #FCFCFA;
+  border: 1px solid #D4D8DF;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.metric-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.icon-slot {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: #1C2330;
+  background: #E8EBEF;
+  border-radius: 5px;
+  transition: background-color 150ms ease;
+}
+
+.icon-slot svg {
+  width: 22px;
+  height: 22px;
+}
+
+.metric-button:hover,
+.period-button:hover {
+  border-color: #9BA3AF;
+}
+
+.metric-button.is-active,
+.period-button.is-active {
+  color: #FFFFFF;
+  background: #1C2330;
+  border-color: #333D4F;
+}
+
+.metric-button.is-active .icon-slot {
+  color: #FFFFFF;
+  background: #2D3748;
+}
+
+.metric-button.is-active:hover,
+.period-button.is-active:hover {
+  border-color: #4B5565;
+}
+
+.metric-button:focus-visible,
+.period-button:focus-visible {
+  outline: 3px solid #64748B;
+  outline-offset: 3px;
+}
+
+.sidebar-divider {
+  flex: 0 0 1px;
+  width: 100%;
+  background: #D4D8DF;
+}
+
+.period-section {
+  padding: 22px 18px;
+}
+
+.period-section h2 {
+  margin: 0 0 16px;
+  color: #1C2330;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.period-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.period-button {
+  min-height: 46px;
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.main-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 28px 36px;
+  background: #FCFCFA;
+}
+
+.chart-header {
+  flex: 0 0 auto;
+  padding-bottom: 12px;
+  text-align: center;
+}
+
+.chart-header h1 {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  color: #1C2330;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.chart-period {
+  color: #5B6472;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.chart-region {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.chart {
+  width: 100%;
+  height: 100%;
+}
+
+.chart-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: #5B6472;
+  font-size: 15px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.chart-status[hidden] {
+  display: none;
+}
+
+.axis-number,
+.tooltip-number {
+  font-variant-numeric: tabular-nums;
+}

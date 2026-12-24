@@ -1,22 +1,266 @@
-const url = "http://192.168.0.100:8000"
-const telemetry_types = ["tempHome", "tempOutdoor", "humidityHome", "humidityOutdoor"]
+const METRICS = {
+  tempHome: { title: "График температуры дома", axisName: "t, °C", unit: "°C", shortName: "t" },
+  tempOutdoor: { title: "График температуры на улице", axisName: "t, °C", unit: "°C", shortName: "t" },
+  humidityHome: { title: "График влажности дома", axisName: "h, %", unit: "%", shortName: "h" },
+  humidityOutdoor: { title: "График влажности на улице", axisName: "h, %", unit: "%", shortName: "h" },
+};
 
-function getTelemetry(telemetry_type_idx, start, end) {
-  const params = new URLSearchParams({
-    telemetry_type: telemetry_types[telemetry_type_idx],
-    start,
-    end,
-  });
+const PERIODS = {
+  week: { label: "за неделю", buttonLabel: "За неделю" },
+  month: { label: "за месяц", buttonLabel: "За месяц" },
+  all: { label: "за всё время", buttonLabel: "За всё время" },
+};
 
-  return fetch(`${url}/getTelemetry?${params}`)
-    .then((response) => {
-      if (!response.ok) throw new Error("Response error");
-      return response.json();
-    })
-    .then((data) => {
-      return data
-    })
-    .catch((e) => {
-      throw new Error(`Error: ${e}`);
-    })
+const DAY_NAMES = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+const DAY_SHORT_NAMES = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+const MONTH_SHORT_NAMES = ["янв.", "фев.", "мар.", "апр.", "май", "июн.", "июл.", "авг.", "сен.", "окт.", "ноя.", "дек."];
+
+const metricButtons = document.querySelectorAll(".metric-button");
+const periodButtons = document.querySelectorAll(".period-button");
+const titleElement = document.querySelector("#chart-title");
+const periodElement = document.querySelector("#chart-period");
+const chartElement = document.querySelector("#chart");
+const statusElement = document.querySelector("#chart-status");
+
+let selectedType = "tempHome";
+let selectedPeriod = "week";
+let chart = null;
+let activeController = null;
+let requestId = 0;
+
+function getRange(period, now = Math.floor(Date.now() / 1000)) {
+  if (period === "week") return { start: now - 7 * 86400, end: now };
+  if (period === "month") return { start: now - 30 * 86400, end: now };
+  return { start: 0, end: now };
 }
+
+async function fetchTelemetry(type, range, signal) {
+  const params = new URLSearchParams({
+    telemetry_type: type,
+    start: String(range.start),
+    end: String(range.end),
+  });
+  const response = await fetch(`/getTelemetry?${params.toString()}`, { signal });
+  if (!response.ok) throw new Error(`Telemetry request failed: ${response.status}`);
+
+  const data = await response.json();
+  if (!Array.isArray(data)) throw new Error("Telemetry response must be an array");
+  return data.filter((item) =>
+    item !== null &&
+    Number.isFinite(item.t) &&
+    Number.isFinite(item.value)
+  );
+}
+
+function computeYBounds(data, type) {
+  const isTemperature = type === "tempHome" || type === "tempOutdoor";
+  const values = data.map((item) => item.value);
+  const dataMin = values.length ? Math.min(...values) : 0;
+  const dataMax = values.length ? Math.max(...values) : 0;
+
+  if (isTemperature) {
+    return {
+      min: dataMin < -20 ? Math.floor(dataMin / 10) * 10 : -20,
+      max: dataMax > 30 ? Math.ceil(dataMax / 10) * 10 : 30,
+    };
+  }
+
+  return {
+    min: dataMin < 0 ? Math.floor(dataMin / 10) * 10 : 0,
+    max: dataMax > 100 ? Math.ceil(dataMax / 10) * 10 : 100,
+  };
+}
+
+function formatXAxisLabel(value) {
+  const date = new Date(value);
+  if (selectedPeriod === "week") return DAY_SHORT_NAMES[date.getDay()];
+  if (selectedPeriod === "month") {
+    const week = Math.min(Math.ceil(date.getDate() / 7), 4);
+    return `${week}-я нед.`;
+  }
+
+  return new Intl.DateTimeFormat("ru-RU", { month: "short", year: "numeric" }).format(date);
+}
+
+function formatTooltip(value, timestamp) {
+  const metric = METRICS[selectedType];
+  const date = new Date(timestamp);
+  const formattedValue = Number(value).toFixed(1);
+  const dateLabel = selectedPeriod === "week"
+    ? `${DAY_NAMES[date.getDay()]}, ${new Intl.DateTimeFormat("ru-RU", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(date)}`
+    : `${date.getDate()} ${MONTH_SHORT_NAMES[date.getMonth()]}${selectedPeriod === "all" ? ` ${date.getFullYear()}` : ""}`;
+
+  return `<div class="telemetry-tooltip">
+    <div class="tooltip-number">${metric.shortName}: ${formattedValue}${metric.unit}</div>
+    <div>${dateLabel}</div>
+  </div>`;
+}
+
+function renderChart(data, type, period) {
+  if (!window.echarts) {
+    throw new Error("ECharts library is unavailable");
+  }
+  if (!chart) chart = window.echarts.init(chartElement);
+
+  const isTemperature = type === "tempHome" || type === "tempOutdoor";
+  const metric = METRICS[type];
+  const bounds = computeYBounds(data, type);
+  const colors = isTemperature
+    ? ["#1E3A8A", "#2563EB", "#0EA5E9", "#EAB308", "#F97316", "#DC2626"]
+    : ["#1E3A8A", "#2563EB", "#38BDF8"];
+
+  chart.setOption({
+    animation: false,
+    grid: { top: 42, right: 42, bottom: 56, left: 60, containLabel: false },
+    tooltip: {
+      trigger: "axis",
+      backgroundColor: "#FFFFFF",
+      borderColor: "#D4D8DF",
+      borderWidth: 1,
+      borderRadius: 8,
+      padding: [10, 12],
+      textStyle: { color: "#1C2330", fontFamily: '"Segoe UI", system-ui, -apple-system, sans-serif' },
+      extraCssText: "box-shadow:none;",
+      formatter: (items) => {
+        const point = Array.isArray(items) ? items[0] : items;
+        if (!point || !Array.isArray(point.value)) return "";
+        return formatTooltip(point.value[1], point.value[0]);
+      },
+    },
+    visualMap: {
+      type: "continuous",
+      show: false,
+      dimension: 1,
+      min: isTemperature ? -20 : 0,
+      max: isTemperature ? 30 : 100,
+      inRange: { color: colors },
+      outOfRange: { color: colors[0] },
+    },
+    xAxis: {
+      type: "time",
+      name: period === "week" ? "t, ч." : "время",
+      nameLocation: "end",
+      nameGap: 16,
+      minInterval: period === "week" ? 86400000 : undefined,
+      axisLine: {
+        show: true,
+        symbol: ["none", "arrow"],
+        symbolSize: [8, 12],
+        lineStyle: { color: "#1C2330", width: 1.5 },
+      },
+      axisTick: { show: true, lineStyle: { color: "#1C2330" } },
+      minorTick: period === "week" ? { show: true, splitNumber: 6 } : { show: false },
+      axisLabel: {
+        color: "#5B6472",
+        hideOverlap: true,
+        margin: 12,
+        formatter: formatXAxisLabel,
+      },
+      splitLine: { show: true, lineStyle: { color: "#E6E9EE", width: 1 } },
+    },
+    yAxis: {
+      type: "value",
+      min: bounds.min,
+      max: bounds.max,
+      interval: 10,
+      name: metric.axisName,
+      nameLocation: "end",
+      nameGap: 14,
+      axisLine: {
+        show: true,
+        symbol: ["none", "arrow"],
+        symbolSize: [8, 12],
+        lineStyle: { color: "#1C2330", width: 1.5 },
+      },
+      axisTick: { show: true, lineStyle: { color: "#1C2330" } },
+      minorTick: { show: true, splitNumber: 10 },
+      axisLabel: {
+        color: "#5B6472",
+        margin: 12,
+        formatter: (value) => `${value}${isTemperature ? "°" : "%"}`,
+      },
+      splitLine: { show: true, lineStyle: { color: "#E6E9EE", width: 1 } },
+    },
+    series: [{
+      type: "line",
+      data: data.map((item) => [item.t * 1000, item.value]),
+      showSymbol: false,
+      lineStyle: { width: 3 },
+      emphasis: { focus: "series", scale: true },
+    }],
+  }, true);
+}
+
+function updateHeader() {
+  titleElement.textContent = METRICS[selectedType].title;
+  periodElement.textContent = PERIODS[selectedPeriod].label;
+}
+
+function setStatus(message) {
+  statusElement.textContent = message;
+  statusElement.hidden = message === "";
+}
+
+async function loadTelemetry() {
+  if (activeController) activeController.abort();
+  const controller = new AbortController();
+  activeController = controller;
+  const currentRequestId = ++requestId;
+
+  updateHeader();
+  setStatus("Загрузка...");
+  if (chart) chart.clear();
+
+  try {
+    const data = await fetchTelemetry(selectedType, getRange(selectedPeriod), controller.signal);
+    if (controller.signal.aborted || currentRequestId !== requestId) return;
+    if (!data.length) {
+      setStatus("Нет данных за выбранный период");
+      return;
+    }
+
+    renderChart(data, selectedType, selectedPeriod);
+    setStatus("");
+  } catch (error) {
+    if (controller.signal.aborted || currentRequestId !== requestId) return;
+    if (error.message === "ECharts library is unavailable") {
+      setStatus("График недоступен: локальная библиотека ECharts не загружена.");
+    } else {
+      setStatus("Не удалось загрузить данные. Попробуйте позже.");
+    }
+  }
+}
+
+metricButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    selectedType = button.dataset.type;
+    metricButtons.forEach((item) => {
+      const active = item === button;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    loadTelemetry();
+  });
+});
+
+periodButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    selectedPeriod = button.dataset.period;
+    periodButtons.forEach((item) => {
+      const active = item === button;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    loadTelemetry();
+  });
+});
+
+window.addEventListener("resize", () => {
+  if (chart) chart.resize();
+});
+
+loadTelemetry();
