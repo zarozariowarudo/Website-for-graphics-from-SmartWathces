@@ -2,11 +2,11 @@ import sqlite3
 
 DB_PATH = "./data/telemetry.db"
 
-def init_db(db_path = DB_PATH):
+
+def init_db(db_path=DB_PATH):
 
     conn = sqlite3.connect(db_path)
     try:
-
         conn.execute("""
             CREATE table IF NOT EXISTS Telemetry(
                 id INTEGER PRIMARY KEY AUTOINCREMENT
@@ -23,6 +23,7 @@ def init_db(db_path = DB_PATH):
         conn.close()
 
     conn.close()
+
 
 if __name__ == "__main__":
     init_db()

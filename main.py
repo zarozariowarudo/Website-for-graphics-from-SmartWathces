@@ -1,11 +1,13 @@
 import logging
-import math
 import sqlite3
 import time
 from contextlib import asynccontextmanager
+from typing import Literal
 
 from fastapi import Depends, FastAPI, Request
-from pydantic import BaseModel, field_validator
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 from init_db import DB_PATH, init_db
 
@@ -17,25 +19,17 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+
+Telemetry_type = Literal["tempHome", "tempOutdoor", "humidityHome", "humidityOutdoor"]
 
 
 class TelemetryIn(BaseModel):
-    temp_home: float | None = None
-    temp_out: float | None = None
-    humidity_home: float | None = None
-    humidity_out: float | None = None
-
-    @field_validator("temp_home", "temp_out", "humidity_home", "humidity_out")
-    @classmethod
-    def reject_nan_or_inf(cls, value: float | None) -> float | None:
-        if value is None:
-            raise ValueError("Value can't be none")
-        if value is not None and not math.isfinite(value):
-            raise ValueError("Value must me finite")
-        if value is not None and (value < -50 or value > 110):
-            raise ValueError(f"Velue can't be {value}")
-
-        return value
+    temp_home: float = Field(ge=-50, le=110, allow_inf_nan=False)
+    temp_out: float = Field(ge=-50, le=110, allow_inf_nan=False)
+    humidity_home: float = Field(ge=0, le=100, allow_inf_nan=False)
+    humidity_out: float = Field(ge=0, le=100, allow_inf_nan=False)
 
 
 def get_db():
@@ -72,7 +66,7 @@ async def log_requests(request: Request, call_next):
 
 @app.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return FileResponse("satic/index.html")
 
 
 @app.post("/postTelemetry")
@@ -86,3 +80,26 @@ def postData(data: TelemetryIn, db: sqlite3.Connection = Depends(get_db)):
     )
 
     return {"status": "ok"}
+
+
+@app.get("/getTelemetry")
+async def getTelemetry(
+    telemetry_type: Telemetry_type,
+    start: int,
+    end: int,
+    db: sqlite3.Connection = Depends(get_db),
+):
+    db.row_factory = sqlite3.Row
+    bucket = max((end - start) // 500, 1)
+    rows = db.execute(
+        f"""
+        SELECT (ts / ?) * ? AS t,
+            AVG({telemetry_type}) AS value
+        from Telemetry
+        WHERE ts BETWEEN ? and ?
+        GROUP BY t / ?
+        ORDER BY t
+    """,
+        (bucket, bucket, start, end),
+    ).fetchall()
+    return [dict(r) for r in rows]
