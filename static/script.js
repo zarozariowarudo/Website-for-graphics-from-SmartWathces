@@ -23,14 +23,39 @@ const chartElement = document.querySelector("#chart");
 const statusElement = document.querySelector("#chart-status");
 
 let selectedType = "tempHome";
-let selectedPeriod = "week";
+let selectedPeriod = "all";
 let chart = null;
 let activeController = null;
 let requestId = 0;
 
 function getRange(period, now = Math.floor(Date.now() / 1000)) {
-  if (period === "week") return { start: now - 7 * 86400, end: now };
-  if (period === "month") return { start: now - 30 * 86400, end: now };
+  if (period === "week") {
+    const current = new Date();
+    current.setHours(0, 0, 0, 0);
+    const day = current.getDay();
+    const mondayOffset = day === 0 ? -6 : 1 - day;
+    const monday = new Date(current);
+    monday.setDate(current.getDate() + mondayOffset);
+
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+    sunday.setHours(23, 59, 59, 0);
+
+    return {
+      start: Math.floor(monday.getTime() / 1000),
+      end: Math.floor(sunday.getTime() / 1000),
+    };
+  }
+  if (period === "month") {
+    const current = new Date();
+    const first = new Date(current.getFullYear(), current.getMonth(), 1, 0, 0, 0, 0);
+    const last = new Date(current.getFullYear(), current.getMonth() + 1, 0, 23, 59, 59, 0);
+
+    return {
+      start: Math.floor(first.getTime() / 1000),
+      end: Math.floor(last.getTime() / 1000),
+    };
+  }
   return { start: 0, end: now };
 }
 
@@ -71,7 +96,7 @@ function computeYBounds(data, type) {
   };
 }
 
-function formatXAxisLabel(value) {
+function formatXAxisLabel(value, data = []) {
   const date = new Date(value);
   if (selectedPeriod === "week") return DAY_SHORT_NAMES[date.getDay()];
   if (selectedPeriod === "month") {
@@ -79,7 +104,21 @@ function formatXAxisLabel(value) {
     return `${week}-я нед.`;
   }
 
-  return new Intl.DateTimeFormat("ru-RU", { month: "short", year: "numeric" }).format(date);
+  if (data.length) {
+    const timestamps = data.map((item) => item.t * 1000);
+    const durationDays = (Math.max(...timestamps) - Math.min(...timestamps)) / 86400000;
+    if (durationDays < 2) {
+      const weekday = DAY_SHORT_NAMES[date.getDay()];
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      return `${weekday} ${hours}:${minutes}`;
+    }
+    if (durationDays <= 45) {
+      return `${date.getDate()} ${MONTH_SHORT_NAMES[date.getMonth()]}`;
+    }
+  }
+
+  return `${MONTH_SHORT_NAMES[date.getMonth()]} ${date.getFullYear()}`;
 }
 
 function formatTooltip(value, timestamp) {
@@ -100,7 +139,7 @@ function formatTooltip(value, timestamp) {
   </div>`;
 }
 
-function renderChart(data, type, period) {
+function renderChart(data, type, period, range) {
   if (!window.echarts) {
     throw new Error("ECharts library is unavailable");
   }
@@ -145,9 +184,17 @@ function renderChart(data, type, period) {
       name: period === "week" ? "t, ч." : "время",
       nameLocation: "end",
       nameGap: 16,
-      minInterval: period === "week" ? 86400000 : undefined,
+      ...(period === "week" || period === "month"
+        ? { min: range.start * 1000, max: range.end * 1000 }
+        : {}),
+      minInterval: period === "week"
+        ? 86400000
+        : period === "month"
+          ? 7 * 86400000
+          : undefined,
       axisLine: {
         show: true,
+        onZero: false,
         symbol: ["none", "arrow"],
         symbolSize: [8, 12],
         lineStyle: { color: "#1C2330", width: 1.5 },
@@ -158,7 +205,8 @@ function renderChart(data, type, period) {
         color: "#5B6472",
         hideOverlap: true,
         margin: 12,
-        formatter: formatXAxisLabel,
+        interval: period === "week" ? 86400000 : period === "month" ? 7 * 86400000 : "auto",
+        formatter: (value) => formatXAxisLabel(value, data),
       },
       splitLine: { show: true, lineStyle: { color: "#E6E9EE", width: 1 } },
     },
@@ -216,14 +264,15 @@ async function loadTelemetry() {
   if (chart) chart.clear();
 
   try {
-    const data = await fetchTelemetry(selectedType, getRange(selectedPeriod), controller.signal);
+    const range = getRange(selectedPeriod);
+    const data = await fetchTelemetry(selectedType, range, controller.signal);
     if (controller.signal.aborted || currentRequestId !== requestId) return;
     if (!data.length) {
       setStatus("Нет данных за выбранный период");
       return;
     }
 
-    renderChart(data, selectedType, selectedPeriod);
+    renderChart(data, selectedType, selectedPeriod, range);
     setStatus("");
   } catch (error) {
     if (controller.signal.aborted || currentRequestId !== requestId) return;

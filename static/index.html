@@ -55,9 +55,9 @@
         <section class="period-section" aria-labelledby="period-heading">
           <h2 id="period-heading">Периоды</h2>
           <div class="period-list">
-            <button class="period-button" type="button" data-period="week" aria-pressed="true">За неделю</button>
+            <button class="period-button" type="button" data-period="week" aria-pressed="false">За неделю</button>
             <button class="period-button" type="button" data-period="month" aria-pressed="false">За месяц</button>
-            <button class="period-button" type="button" data-period="all" aria-pressed="false">За всё время</button>
+            <button class="period-button is-active" type="button" data-period="all" aria-pressed="true">За всё время</button>
           </div>
         </section>
       </aside>
@@ -66,7 +66,7 @@
         <header class="chart-header">
           <h1>
             <span id="chart-title">График температуры дома</span>
-            <span id="chart-period" class="chart-period">за неделю</span>
+            <span id="chart-period" class="chart-period">за всё время</span>
           </h1>
         </header>
         <section class="chart-region" aria-label="График телеметрии">
