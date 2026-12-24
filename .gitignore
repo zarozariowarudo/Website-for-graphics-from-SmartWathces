@@ -14,3 +14,6 @@ build/
 # Database
 data/*.db
 data/*.sqlite*
+
+# Github access token
+github_access_token.txt
