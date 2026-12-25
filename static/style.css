@@ -207,3 +207,219 @@ button {
 .tooltip-number {
   font-variant-numeric: tabular-nums;
 }
+
+@media (min-width: 769px) {
+  .mobile-divider,
+  .show-chart-button,
+  .mobile-back-button,
+  .metric-current-value {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-y: hidden;
+  }
+
+  .dashboard,
+  .dashboard * {
+    min-width: 0;
+  }
+
+  .dashboard {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow-x: hidden;
+  }
+
+  .sidebar {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    border-right: 0;
+  }
+
+  .metric-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "outdoor home"
+      "humidity-outdoor humidity-home";
+    gap: 8px;
+    padding: 16px 12px;
+  }
+
+  .metric-button {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 104px;
+    padding: 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .metric-button[data-type="tempOutdoor"] {
+    grid-area: outdoor;
+  }
+
+  .metric-button[data-type="tempHome"] {
+    grid-area: home;
+  }
+
+  .metric-button[data-type="humidityOutdoor"] {
+    grid-area: humidity-outdoor;
+  }
+
+  .metric-button[data-type="humidityHome"] {
+    grid-area: humidity-home;
+  }
+
+  .metric-button .icon-slot {
+    display: none;
+  }
+
+  .metric-button > .metric-label {
+    line-height: 1.25;
+  }
+
+  .metric-current-value {
+    display: block;
+    font-size: 18px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .sidebar-divider {
+    display: none;
+  }
+
+  .mobile-divider {
+    display: block;
+    flex: 0 0 1px;
+    width: calc(100% - 24px);
+    height: 1px;
+    margin: 4px 12px 0;
+    border: 0;
+    background: #D4D8DF;
+  }
+
+  .period-section {
+    padding: 16px 12px 12px;
+  }
+
+  .period-section h2 {
+    margin-bottom: 12px;
+  }
+
+  .period-list {
+    gap: 8px;
+  }
+
+  .period-button {
+    width: 100%;
+    min-height: 46px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .show-chart-button {
+    display: block;
+    flex: 0 0 auto;
+    min-height: 52px;
+    margin: 0 12px 16px;
+    padding: 12px 16px;
+    color: #FFFFFF;
+    background: #1C2330;
+    border: 1px solid #333D4F;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .show-chart-button:focus-visible,
+  .mobile-back-button:focus-visible {
+    outline: 3px solid #64748B;
+    outline-offset: 3px;
+  }
+
+  .main-panel {
+    display: none;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    padding: 8px 10px 10px;
+  }
+
+  .dashboard.is-chart-view .sidebar {
+    display: none;
+  }
+
+  .dashboard.is-chart-view .main-panel {
+    display: flex;
+  }
+
+  .chart-header {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 8px;
+  }
+
+  .mobile-back-button {
+    display: block;
+    min-height: 40px;
+    padding: 8px 12px;
+    color: #1C2330;
+    background: #FCFCFA;
+    border: 1px solid #D4D8DF;
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .chart-header h1 {
+    gap: 2px;
+    font-size: 16px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .chart-period {
+    font-size: 12px;
+  }
+
+  .chart-region,
+  .chart {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .chart {
+    touch-action: none;
+  }
+}

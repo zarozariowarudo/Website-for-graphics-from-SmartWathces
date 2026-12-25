@@ -19,7 +19,8 @@
                 <path d="M11 17V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
               </svg>
             </span>
-            <span>Температура дома</span>
+            <span class="metric-label">Температура дома</span>
+            <span class="metric-current-value" aria-live="polite">—</span>
           </button>
           <button class="metric-button" type="button" data-type="tempOutdoor" aria-pressed="false">
             <span class="icon-slot" aria-hidden="true">
@@ -28,7 +29,8 @@
                 <path d="M11 17V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
               </svg>
             </span>
-            <span>Температура на улице</span>
+            <span class="metric-label">Температура на улице</span>
+            <span class="metric-current-value" aria-live="polite">—</span>
           </button>
           <button class="metric-button" type="button" data-type="humidityHome" aria-pressed="false">
             <span class="icon-slot" aria-hidden="true">
@@ -37,7 +39,8 @@
                 <path d="M9 16.5a3 3 0 0 0 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
               </svg>
             </span>
-            <span>Влажность дома</span>
+            <span class="metric-label">Влажность дома</span>
+            <span class="metric-current-value" aria-live="polite">—</span>
           </button>
           <button class="metric-button" type="button" data-type="humidityOutdoor" aria-pressed="false">
             <span class="icon-slot" aria-hidden="true">
@@ -46,11 +49,13 @@
                 <path d="M9 16.5a3 3 0 0 0 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
               </svg>
             </span>
-            <span>Влажность на улице</span>
+            <span class="metric-label">Влажность на улице</span>
+            <span class="metric-current-value" aria-live="polite">—</span>
           </button>
         </nav>
 
         <div class="sidebar-divider" role="separator"></div>
+        <hr class="mobile-divider">
 
         <section class="period-section" aria-labelledby="period-heading">
           <h2 id="period-heading">Периоды</h2>
@@ -60,10 +65,12 @@
             <button class="period-button is-active" type="button" data-period="all" aria-pressed="true">За всё время</button>
           </div>
         </section>
+        <button class="show-chart-button" type="button">Показать график</button>
       </aside>
 
       <main class="main-panel">
         <header class="chart-header">
+          <button class="mobile-back-button" type="button">Назад</button>
           <h1>
             <span id="chart-title">График температуры дома</span>
             <span id="chart-period" class="chart-period">за всё время</span>
