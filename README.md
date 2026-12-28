@@ -1,10 +1,5 @@
 # myTelemetry
 
-[https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white]
-[https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white]
-[https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white]
-[https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white]
-
 Небольшой локальный сервис для сбора и просмотра показаний с моих умных часов [SuperSmartWatches](https://github.com/zarozariowarudo/SuperSmartWatches). Часы отправляют температуру и влажность дома и на улице, бэкенд складывает их в SQLite, а веб-страница строит графики за неделю, месяц или всё время.
 
 ## Как всё связано
