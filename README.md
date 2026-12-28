@@ -17,16 +17,6 @@ flowchart LR
     A -->|"GET /getTelemetry"| U["Веб-дашборд (ECharts)"]
 ```
 
-## Как это выглядит
-
-| Десктоп | Телефон |
-| :---: | :---: |
-| *добавь `docs/desktop.png`* | *добавь `docs/mobile.png`* |
-
-<!-- Когда зальёшь картинки в папку docs/, замени ячейки выше на:
-| [docs/desktop.png] | [docs/mobile.png] |
--->
-
 ## Запуск
 
 Основной вариант — через Docker Compose:
