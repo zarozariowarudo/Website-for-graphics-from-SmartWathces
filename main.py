@@ -4,10 +4,11 @@ import time
 from contextlib import asynccontextmanager
 from typing import Literal
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.status import HTTP_400_BAD_REQUEST
 
 from init_db import DB_PATH, init_db
 
@@ -33,7 +34,7 @@ class TelemetryIn(BaseModel):
 
 
 def get_db():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False, timeout=5)
     conn.row_factory = sqlite3.Row
     try:
         yield conn
@@ -83,20 +84,21 @@ def postData(data: TelemetryIn, db: sqlite3.Connection = Depends(get_db)):
 
 
 @app.get("/getTelemetry")
-async def getTelemetry(
+def getTelemetry(
     telemetry_type: Telemetry_type,
     start: int,
     end: int,
     db: sqlite3.Connection = Depends(get_db),
 ):
-    db.row_factory = sqlite3.Row
+    if start >= end or start < 0:
+        raise HTTPException(HTTP_400_BAD_REQUEST)
 
     duration = end - start
-    if duration <= 8 * 86400:        # неделя → раз в 30 мин (~336 точек)
+    if duration <= 8 * 86400:  # неделя → раз в 30 мин (~336 точек)
         bucket = 1800
-    elif duration <= 32 * 86400:     # месяц → раз в 4 часа (~180 точек)
+    elif duration <= 32 * 86400:  # месяц → раз в 4 часа (~180 точек)
         bucket = 14400
-    else:                            # всё время → раз в день
+    else:  # всё время → раз в день
         bucket = 86400
 
     rows = db.execute(

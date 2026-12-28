@@ -1,10 +1,12 @@
+import os
 import sqlite3
+from pathlib import Path
 
-DB_PATH = "./data/telemetry.db"
+DB_PATH = os.getenv("DB_PATH", "./data/telemetry.db")
 
 
-def init_db(db_path=DB_PATH):
-
+def init_db(db_path: str = DB_PATH) -> None:
+    Path(db_path).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(db_path)
     try:
         conn.execute("""
@@ -21,8 +23,6 @@ def init_db(db_path=DB_PATH):
 
     finally:
         conn.close()
-
-    conn.close()
 
 
 if __name__ == "__main__":
